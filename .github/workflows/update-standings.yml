@@ -25,7 +25,6 @@ jobs:
             echo "Resetting local repo to origin/main (discarding local changes)..."
             git reset --hard origin/main
             git clean -fd
-          echo "Code deployed, now building and running container..."
-          cd ${{ secrets.VPS_PROJECT_PATH || '/home/$USER/nfl-standings' }}
-          docker build -t nfl-standings .
-          docker run --rm -v "$(pwd)/output:/app/output" -e PYTHONUNBUFFERED=1 -e DOCKER=true -e OUTPUT_DIR=/app/output nfl-standings
+          echo "Code deployed, recreating the nfl-standings service..."
+          cd /opt/docker
+          docker compose up -d --build --force-recreate nfl-standings
