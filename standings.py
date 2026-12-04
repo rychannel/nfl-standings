@@ -24,8 +24,13 @@ DIVISIONS = {
     "NFC West": {"conference": "National Football Conference", "teams": ["Los Angeles Rams", "San Francisco 49ers", "Seattle Seahawks", "Arizona Cardinals"]},
 }
 
+_HEADERS = {
+    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
+    "Accept": "application/json",
+}
+
 def _fetch_json(url: str) -> dict:
-    resp = requests.get(url, timeout=20)
+    resp = requests.get(url, headers=_HEADERS, timeout=20)
     resp.raise_for_status()
     return resp.json()
 
@@ -108,7 +113,7 @@ def get_team_results(team_id: str, season_year: int | None = None):
         url = f"{base}?seasontype=2"
     try:
         data = _fetch_json(url)
-    except requests.HTTPError:
+    except Exception:
         return [], {}, []
     opponents_beaten = []
     h2h_records = {}  # opponent_name -> {"wins": int, "losses": int}
@@ -263,6 +268,7 @@ def build_dataset():
     for team in standings:
         result = get_team_results(team["id"], season_year)
         all_schedules[team["id"]] = result
+        time.sleep(0.3)
 
     # Map team name -> win_pct for computing wins against teams with winning records
     win_pct_map = {t["team"]: t["win_pct"] for t in standings}
